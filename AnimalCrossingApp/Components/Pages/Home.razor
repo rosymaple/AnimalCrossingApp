@@ -1,0 +1,29 @@
+@page "/"
+@rendermode InteractiveServer
+@using AnimalCrossingApp.Data
+@using Microsoft.EntityFrameworkCore
+@inject Nookipedia DbContext
+
+<PageTitle>Animal Crossing Villager Companion Bot</PageTitle>
+
+<h1 class="mb-4">Search for Animal Crossing: New Horizons Villagers!</h1>
+
+<div class="row g-3">
+    @foreach (var villager in _villagers)
+    {
+        <div class="col-auto">
+            <VillagerCard Villager="villager" />
+        </div>
+    }
+</div>
+
+@code {
+    private List<Villager> _villagers = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _villagers = await DbContext.Villagers
+            .OrderBy(v => v.Name)
+            .ToListAsync();
+    }
+}

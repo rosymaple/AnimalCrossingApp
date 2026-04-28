@@ -1,0 +1,50 @@
+@if (Villager is null)
+{
+    <div class="villager-card border border-dark rounded p-3 text-black">No villager data to display.</div>
+}
+else
+{
+    <div class="card villager-card mb-3">
+        <div class="bg-light text-center p-2">
+            @if (!string.IsNullOrWhiteSpace(Villager.ImageUrl) || !string.IsNullOrWhiteSpace(Villager.IconUrl))
+            {
+                <img src="@(string.IsNullOrWhiteSpace(Villager.ImageUrl) ? Villager.IconUrl : Villager.ImageUrl)"
+                     alt="@Villager.Name"
+                     class="img-fluid"
+                     loading="lazy" />
+            }
+            else
+            {
+                <span class="small text-black">No image</span>
+            }
+        </div>
+        <div class="card-body">
+            <h2 class="h5 card-title">@Villager.Name</h2>
+            <div class="small text-black">
+                <p class="mb-1"><strong>Species:</strong> @DisplayOrDash(Villager.Species)</p>
+                <p class="mb-1"><strong>Personality:</strong> @DisplayOrDash(Villager.Personality)</p>
+                <p class="mb-1"><strong>Gender:</strong> @DisplayOrDash(Villager.Gender)</p>
+                <p class="mb-1"><strong>Catchphrase:</strong> @DisplayOrDash(Villager.Catchphrase)</p>
+                <p class="mb-0"><strong>Hobby:</strong> @DisplayOrDash(Villager.Hobby)</p>
+            </div>
+            <div class="mt-3 pt-3 border-top border-dark">
+                <div class="form-check">
+                    <InputCheckbox id="@($"on-island-{Villager.Id}")" class="form-check-input" @bind-Value="Villager.MyVillagers" />
+                    <label class="form-check-label" for="@($"on-island-{Villager.Id}")">On My Island</label>
+                </div>
+                <div class="form-check">
+                    <InputCheckbox id="@($"wanted-{Villager.Id}")" class="form-check-input" @bind-Value="Villager.WantedVillagers" />
+                    <label class="form-check-label" for="@($"wanted-{Villager.Id}")">Wanted</label>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public Villager? Villager { get; set; }
+
+    private static string DisplayOrDash(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? "—" : value;
+}

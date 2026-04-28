@@ -1,0 +1,9 @@
+.villager-card {
+    max-width: 22rem;
+    min-width: 16rem;
+}
+
+.villager-card img {
+    max-height: 14rem;
+    object-fit: contain;
+}
