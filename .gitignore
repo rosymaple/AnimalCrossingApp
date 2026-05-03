@@ -1,9 +1,7 @@
-
 **/bin/
 **/obj/
 *.user
 .vs/
-
 
 **/nookipedia.db
 **/nookipedia.db-shm
