@@ -12,7 +12,7 @@
     @foreach (var villager in _villagers)
     {
         <div class="col-auto">
-            <VillagerCard Villager="villager" />
+            <VillagerCard Villager="villager" Deleted="OnVillagerDeleted" />
         </div>
     }
 </div>
@@ -22,8 +22,19 @@
 
     protected override async Task OnInitializedAsync()
     {
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
         _villagers = await DbContext.Villagers
             .OrderBy(v => v.Name)
             .ToListAsync();
+    }
+
+    private async Task OnVillagerDeleted()
+    {
+        await ReloadAsync();
+        await InvokeAsync(StateHasChanged);
     }
 }

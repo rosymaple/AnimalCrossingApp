@@ -1,0 +1,10 @@
+# Build
+**/bin/
+**/obj/
+*.user
+.vs/
+
+# Local SQLite (migrations + seed recreate this)
+**/nookipedia.db
+**/nookipedia.db-shm
+**/nookipedia.db-wal

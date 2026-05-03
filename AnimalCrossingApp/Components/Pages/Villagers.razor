@@ -1,0 +1,70 @@
+@page "/villagers"
+@rendermode InteractiveServer
+@using AnimalCrossingApp.Data
+@using Microsoft.EntityFrameworkCore
+@inject Nookipedia DbContext
+
+<PageTitle>Villagers</PageTitle>
+
+<h1>Selected Villagers</h1>
+
+<h2>On My Island</h2>
+@if (_onIsland.Count == 0)
+{
+    <p><em>This list is empty. Add a villager from the home page to get started!</em></p>
+}
+else
+{
+    <div class="d-flex flex-wrap gap-3 align-items-start">
+        @foreach (var v in _onIsland)
+        {
+            <VillagerCard Villager="v"
+                          FlagsChanged="ReloadListsAsync"
+                          Deleted="OnVillagerDeleted" />
+        }
+    </div>
+}
+
+<h2>Wanted</h2>
+@if (_wanted.Count == 0)
+{
+    <p><em>This list is empty. Add a villager from the home page to get started!</em></p>
+}
+else
+{
+    <div class="d-flex flex-wrap gap-3 align-items-start">
+        @foreach (var v in _wanted)
+        {
+            <VillagerCard Villager="v"
+                          FlagsChanged="ReloadListsAsync"
+                          Deleted="OnVillagerDeleted" />
+        }
+    </div>
+}
+
+@code {
+    private List<Villager> _onIsland = new();
+    private List<Villager> _wanted = new();
+
+    protected override async Task OnInitializedAsync() =>
+        await ReloadListsAsync();
+
+    private async Task OnVillagerDeleted() =>
+        await ReloadListsAsync();
+
+    private async Task ReloadListsAsync()
+    {
+        _onIsland = await DbContext.Villagers
+            .Where(v => v.MyVillagers)
+            .OrderBy(v => v.Name)
+            .Take(10)
+            .ToListAsync();
+
+        _wanted = await DbContext.Villagers
+            .Where(v => v.WantedVillagers)
+            .OrderBy(v => v.Name)
+            .ToListAsync();
+
+        await InvokeAsync(StateHasChanged);
+    }
+}

@@ -1,6 +1,10 @@
+@using AnimalCrossingApp.Data
+@using Microsoft.EntityFrameworkCore
+@inject Nookipedia Db
+
 @if (Villager is null)
 {
-    <div class="villager-card border border-dark rounded p-3 text-black">No villager data to display.</div>
+    <div class="villager-card border rounded p-3">No villager data to display.</div>
 }
 else
 {
@@ -15,36 +19,108 @@ else
             }
             else
             {
-                <span class="small text-black">No image</span>
+                <span class="small text-muted">Image Unavailable</span>
             }
         </div>
         <div class="card-body">
             <h2 class="h5 card-title">@Villager.Name</h2>
-            <div class="small text-black">
+            <div class="small">
                 <p class="mb-1"><strong>Species:</strong> @DisplayOrDash(Villager.Species)</p>
                 <p class="mb-1"><strong>Personality:</strong> @DisplayOrDash(Villager.Personality)</p>
                 <p class="mb-1"><strong>Gender:</strong> @DisplayOrDash(Villager.Gender)</p>
                 <p class="mb-1"><strong>Catchphrase:</strong> @DisplayOrDash(Villager.Catchphrase)</p>
                 <p class="mb-0"><strong>Hobby:</strong> @DisplayOrDash(Villager.Hobby)</p>
             </div>
-            <div class="mt-3 pt-3 border-top border-dark">
+            <div class="mt-3 pt-3 border-top">
                 <div class="form-check">
-                    <InputCheckbox id="@($"on-island-{Villager.Id}")" class="form-check-input" @bind-Value="Villager.MyVillagers" />
+                    <InputCheckbox id="@($"on-island-{Villager.Id}")" class="form-check-input"
+                                   Value="Villager.MyVillagers"
+                                   ValueExpression="@(() => Villager!.MyVillagers)"
+                                   ValueChanged="OnMyIslandChanged" />
                     <label class="form-check-label" for="@($"on-island-{Villager.Id}")">On My Island</label>
                 </div>
                 <div class="form-check">
-                    <InputCheckbox id="@($"wanted-{Villager.Id}")" class="form-check-input" @bind-Value="Villager.WantedVillagers" />
+                    <InputCheckbox id="@($"wanted-{Villager.Id}")" class="form-check-input"
+                                   Value="Villager.WantedVillagers"
+                                   ValueExpression="@(() => Villager!.WantedVillagers)"
+                                   ValueChanged="OnWantedChanged" />
                     <label class="form-check-label" for="@($"wanted-{Villager.Id}")">Wanted</label>
                 </div>
+            </div>
+            <div class="mt-2">
+                @if (_confirmingDelete)
+                {
+                    <p class="small mb-1">Are you sure you want to delete this villager?</p>
+                    <button type="button" class="btn btn-sm btn-danger me-1" @onclick="ConfirmDeleteAsync">Delete</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="CancelDelete">Cancel</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-sm btn-outline-danger" @onclick="StartDelete">Delete</button>
+                }
             </div>
         </div>
     </div>
 }
 
 @code {
+    private const int MaxIslandVillagers = 10;
+
     [Parameter]
     public Villager? Villager { get; set; }
 
+    [Parameter]
+    public EventCallback FlagsChanged { get; set; }
+
+    [Parameter]
+    public EventCallback Deleted { get; set; }
+
+    private bool _confirmingDelete;
+
     private static string DisplayOrDash(string? value) =>
         string.IsNullOrWhiteSpace(value) ? "—" : value;
+
+    private void StartDelete() => _confirmingDelete = true;
+
+    private void CancelDelete() => _confirmingDelete = false;
+
+    private async Task OnMyIslandChanged(bool value)
+    {
+        if (Villager is null) return;
+        if (value)
+        {
+            var chosenVillagers = await Db.Villagers.CountAsync(v => v.MyVillagers && v.Id != Villager.Id);
+            var plusOne = chosenVillagers + 1;
+            if (plusOne > MaxIslandVillagers)
+            {
+                Villager.MyVillagers = false;
+                await InvokeAsync(StateHasChanged);
+                return;
+            }
+        }
+
+        Villager.MyVillagers = value;
+        await Db.SaveChangesAsync();
+        if (FlagsChanged.HasDelegate)
+            await FlagsChanged.InvokeAsync();
+    }
+
+    private async Task OnWantedChanged(bool value)
+    {
+        if (Villager is null) return;
+        Villager.WantedVillagers = value;
+        await Db.SaveChangesAsync();
+        if (FlagsChanged.HasDelegate)
+            await FlagsChanged.InvokeAsync();
+    }
+
+    private async Task ConfirmDeleteAsync()
+    {
+        if (Villager is null) return;
+        Db.Villagers.Remove(Villager);
+        await Db.SaveChangesAsync();
+        _confirmingDelete = false;
+        if (Deleted.HasDelegate)
+            await Deleted.InvokeAsync();
+    }
 }
