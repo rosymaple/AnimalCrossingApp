@@ -1,7 +1,8 @@
 # Animal Crossing App
 
-this is my animal crossing blazor app.
+Created using ASP.NET Core, Blazor, SQLite, Entity Framework Core, and the Nookipedia API for developers.
 
-i used nookipedia api and sqlite to pull villager data and save it local.
+Open terminal and type both commands:
+cd AnimalCrossingApp
+dotnet run
 
-still building it, this is my practice project for c#, ef core, and web app basics.
