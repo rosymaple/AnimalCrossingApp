@@ -1,9 +1,18 @@
 .villager-card {
     max-width: 22rem;
     min-width: 16rem;
+    background-color: #fff9d6;      /* default background color for villager card */
+}
+
+.villager-image {
+    background-color: #fff9d6;      /* default background color for villager image */
 }
 
 .villager-card img {
     max-height: 14rem;
     object-fit: contain;
+}
+
+.villager-card .card-title {
+    color: #8a5204;                  /* default text color for villager card title */
 }

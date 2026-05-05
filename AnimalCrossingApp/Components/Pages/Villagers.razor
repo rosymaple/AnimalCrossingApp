@@ -16,7 +16,7 @@
 else
 {
     <div class="d-flex flex-wrap gap-3 align-items-start">
-        @foreach (var v in _onIsland)
+        @foreach (var v in _onIsland)   // loop over _onIsland and display each villager card
         {
             <VillagerCard Villager="v"
                           FlagsChanged="ReloadListsAsync"
@@ -33,7 +33,7 @@ else
 else
 {
     <div class="d-flex flex-wrap gap-3 align-items-start">
-        @foreach (var v in _wanted)
+        @foreach (var v in _wanted)   // loop over _wanted and display each villager card
         {
             <VillagerCard Villager="v"
                           FlagsChanged="ReloadListsAsync"
@@ -43,21 +43,26 @@ else
 }
 
 @code {
+    // villagers on my island list
     private List<Villager> _onIsland = new();
+    // villagers wanted list
     private List<Villager> _wanted = new();
 
+    // when the page first loads, reload the lists
     protected override async Task OnInitializedAsync() =>
         await ReloadListsAsync();
 
+    // reload after a villager is deleted from the database
     private async Task OnVillagerDeleted() =>
         await ReloadListsAsync();
 
+    // reload both lists from the database
     private async Task ReloadListsAsync()
     {
         _onIsland = await DbContext.Villagers
             .Where(v => v.MyVillagers)
             .OrderBy(v => v.Name)
-            .Take(10)
+            .Take(10) // Animal Crossing max villagers on island is 10
             .ToListAsync();
 
         _wanted = await DbContext.Villagers
@@ -65,6 +70,7 @@ else
             .OrderBy(v => v.Name)
             .ToListAsync();
 
+        // update the ui after the lists are reloaded
         await InvokeAsync(StateHasChanged);
     }
 }

@@ -11,3 +11,12 @@
 .blazor-error-boundary::after {
     content: "An error has occurred.";
 }
+
+body {
+    background-color: #BEE893;      /* default background color */
+}
+
+body,
+body * {
+    color: #C48D3F;                  /* default text color on body and all child elements */
+}

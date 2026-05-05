@@ -4,7 +4,7 @@
 @using Microsoft.EntityFrameworkCore
 @inject Nookipedia DbContext
 
-<PageTitle>Animal Crossing Villager Companion Bot</PageTitle>
+<PageTitle>Animal Crossing Villagers Database</PageTitle>
 
 <h1 class="mb-4">Search for Animal Crossing: New Horizons Villagers!</h1>
 
@@ -18,13 +18,16 @@
 </div>
 
 @code {
+    // villagers list
     private List<Villager> _villagers = new();
 
+    // when the page first loads, run this
     protected override async Task OnInitializedAsync()
     {
         await ReloadAsync();
     }
 
+    // reload the villagers list from the database
     private async Task ReloadAsync()
     {
         _villagers = await DbContext.Villagers
@@ -32,6 +35,7 @@
             .ToListAsync();
     }
 
+    // reload the list after a villager is deleted
     private async Task OnVillagerDeleted()
     {
         await ReloadAsync();

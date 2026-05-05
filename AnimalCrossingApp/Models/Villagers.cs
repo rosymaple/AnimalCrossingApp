@@ -4,6 +4,7 @@ namespace AnimalCrossingApp.Models
 {
     public class Villager
     {
+        // primary key for the villagers table
         [Key]
         public int Id { get; set; }
 
